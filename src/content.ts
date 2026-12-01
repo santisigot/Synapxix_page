@@ -12,14 +12,6 @@ export const hero = {
   phrase: "Educación personalizada con juego e inteligencia artificial",
 };
 
-export const marquee: string[] = [
-  "Aprender jugando",
-  "Aprendizaje adaptativo",
-  "IA con criterio docente",
-  "Cada decisión, trazable",
-  "Privacidad por diseño",
-];
-
 // `target` anima de 0 al valor final; sin `target` se muestra `display` tal cual.
 export const counters: { display: string; target?: number; label: string }[] = [
   { display: "16", target: 16, label: "tipos de juegos: lingüísticos, lógicos, espaciales y auditivos" },

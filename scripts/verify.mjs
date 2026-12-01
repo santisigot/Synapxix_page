@@ -18,14 +18,13 @@ check(has('logo-azul.png'), 'falta logo azul');
 check(has('logo-claro.png'), 'falta logo claro');
 // T3: hero, banda, about
 check(has('Educación personalizada con juego e inteligencia artificial'), 'falta título del hero');
-for (const w of ['Gusto', 'Interés', 'Nivel', 'Aprender jugando'])
+for (const w of ['Gusto', 'Interés', 'Nivel'])
   check(has(w), `falta "${w}"`);
 check(has('data-target="16"'), 'falta contador de 16 juegos');
 check(!/counter__plus/.test(html), 'los contadores no deben llevar "+" (la presentación da cifras exactas)');
 check(has('id="proyecto"'), 'falta id="proyecto"');
 // Revisión final
 check(html.search(/<h2/) !== -1 && html.search(/<h2/) < html.search(/<h[34]/), 'el primer título tras el h1 debe ser h2 (no saltar niveles)');
-check((html.match(/class="marquee__group/g) ?? []).length >= 4, 'la banda necesita 4 copias para cubrir pantallas anchas');
 check(!/background:var\(--azul\);color:#fff/.test(html), 'blanco sobre Azul rompe la regla de contraste');
 check(!/instituciones académicas/.test(html), 'el contador no debe llamar "académicas" al Polo Tecnológico');
 if (html.includes('.example')) console.warn('verify: AVISO — el correo de contacto sigue siendo el de ejemplo (src/config.ts).');
@@ -133,8 +132,8 @@ check(!/why__card--blanco/.test(html), 'la tarjeta "Un docente decide" no puede 
   check(tilt.length > 0, 'debe existir el estilo compartido .tilt__card');
   check(!tilt.some((r) => /will-change|filter:|scale\(/.test(r)), '.tilt__card no debe usar will-change, filter ni scale() (el texto se ve borroso)');
   check((`${html}${css}`.match(/min-height:\s*100svh/g) ?? []).length >= 3, 'el hero, D.A.L.A. y el contacto deben ocupar toda la pantalla (min-height: 100svh)');
+  check(!/class="marquee/.test(html), 'la banda de frases bajo el hero se quitó a pedido');
   check(!/class="(?:[^"]*\s)?divider(?:\s[^"]*)?"/.test(html), 'no debe haber separadores entre secciones (se quitaron a pedido)');
-  check((html.match(/class="marquee__row /g) ?? []).length === 2, 'la banda bajo el hero debe tener dos filas en sentidos opuestos');
 }
 check(/href="mailto:[^"]+"/.test(html), 'falta enlace mailto:');
 check(!/Precio|\$100|Suscrib/i.test(html), 'aparece contenido de precios/suscripción');
