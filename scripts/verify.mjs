@@ -58,20 +58,23 @@ check(!/why__card--violeta[^{]*\{[^}]*background:\s*var\(--violeta\)\s*[;}]/.tes
 check((html.match(/<div[^>]*\sdata-foil-card[\s>]/g) ?? []).length === 1, 'debe quedar 1 sola tarjeta interactiva (la del contacto)');
 check((html.match(/aria-label="Tarjeta[^"]+"/g) ?? []).length === 1, 'la tarjeta debe exponer una descripción accesible');
 check(has('hstage--violeta'), 'la tarjeta del contacto debe ser violeta (que combine con su fondo)');
-// Hero: solo el logo cargando -> cosas clave flotando -> (scroll) se dispersan -> logo + Synapxix + una frase. Sin degradados.
+// Hero: el logo se dibuja con la animación SVG del proyecto -> discos con física flotando -> (scroll) se dispersan -> logo + Synapxix + frase
 {
   const hero = (html.match(/<section[^>]*class="hero[^"]*"[\s\S]*?<\/section>/) ?? [''])[0];
   check(hero.length > 0, 'debe existir la sección del hero');
-  check(/data-hero/.test(hero) && /class="hero__logo"/.test(hero), 'el hero debe tener el logo (que se carga al entrar)');
-  check((hero.match(/<li[^>]*class="floater[^"]*"/g) ?? []).length === 17, 'el hero debe tener 17 elementos flotantes (universidades, pilares y datos clave)');
-  check(/<ul[^>]*class="hero__floaters"[^>]*aria-hidden="true"/.test(hero), 'los flotantes son decorativos (la información ya está en las secciones): aria-hidden');
+  check(/data-hero/.test(hero) && /class="hero__logo"/.test(hero), 'el hero debe tener el logo');
+  check(/class="logo-svg"/.test(hero) && /id="Estrella____relleno"/.test(hero) && /id="Dibujo_progresivo"/.test(hero), 'el logo debe ser la animación SVG (dibujo progresivo -> estrella -> cara)');
+  check(!/repeatCount="indefinite"|linear infinite/.test(hero), 'la animación del logo debe reproducirse una sola vez (no en bucle)');
+  check(/<div[^>]*class="hero__discs"[^>]*role="group"[^>]*tabindex="0"[^>]*aria-label="[^"]+"/.test(hero), 'los discos forman un grupo enfocable con nombre accesible (flechas y barra espaciadora)');
+  check((hero.match(/<div[^>]*class="disc disc--/g) ?? []).length === 17, 'el hero debe tener 17 discos (universidades, pilares y datos clave)');
+  check(!/<ul[^>]*class="hero__floaters"|<li[^>]*class="floater/.test(hero), 'las tarjetas flotantes anteriores deben haberse reemplazado por discos');
   check(/<h1[^>]*>\s*Synapxix\s*<\/h1>/.test(hero), 'el hero debe mostrar "Synapxix" como título principal');
-  const plano = hero.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const plano = hero.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   check(plano.includes('Educación personalizada con juego e inteligencia artificial'), 'el hero debe llevar una frase (la propuesta del proyecto)');
-  check(!/<a[\s>]/.test(hero), 'el hero ya no lleva botones ni enlaces: solo logo, Synapxix y la frase');
+  check(!/<a[\s>]/.test(hero), 'el hero no lleva botones ni enlaces: solo logo, Synapxix y la frase');
   check(!/data-foil-card/.test(hero), 'la tarjeta foil no va en el hero');
-  for (const n of ['Universidad Nacional de Entre Ríos', 'UNAM, México', 'UADER', 'UTN', 'Universidad de Concepción del Uruguay', 'Universidad Militar Nueva Granada', 'Politécnico Grancolombiano', 'Polo Tecnológico La Nube', 'Experiencia gamificada', 'Portal docente'])
-    check(plano.includes(n), `entre los flotantes debe estar "${n}"`);
+  for (const n of ['UNER', 'UNAM', 'UADER', 'UTN', 'UCU', 'UMNG', 'PG', 'LN'])
+    check(hero.includes(`>${n}<`), `entre los discos debe estar "${n}"`);
 }
 check(has('dataset.tone') && (html.match(/<section[^>]*\sdata-nav="/g) ?? []).length === 3, 'la barra debe tomar el color del hero y D.A.L.A. (noche) y del contacto (violeta): 3 secciones con data-nav');
 // D.A.L.A.: 6 filas desplegables nativas (<details>/<summary>), con respuesta animada por script

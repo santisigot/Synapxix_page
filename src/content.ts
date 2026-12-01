@@ -117,36 +117,38 @@ export const contact = {
   closing: "Bienvenidos a Synapxix.",
 };
 
-// Cosas clave del proyecto que flotan (desordenadas) por la pantalla al entrar, y se dispersan al hacer scroll.
+// Cosas clave del proyecto: discos que flotan en el hero, chocan entre sí, rebotan contra el logo y se pueden arrastrar y lanzar.
 //  kind: uni (institución) | pilar (los 4 pilares) | dato (dato clave, violeta) | dato2 (dato clave, celeste)
-//  x, y: posición en escritorio (% de la pantalla); mx, my: posición en móvil (si falta, no se muestra en móvil)
-//  r: giro en grados; z: "profundidad" (cuánto se mueve al dispersarse). `mono` es el monograma hasta tener los logos oficiales.
-export type Flotante = {
+//  big / small: texto grande y texto chico dentro del disco; title: nombre completo (ayuda al pasar el mouse)
+//  rad: radio base en px (escritorio); x, y: posición inicial en escritorio (% de la pantalla);
+//  mx, my: posición en móvil (si faltan, el disco no se muestra en móvil).
+//  `big` de las universidades es su sigla hasta contar con los logos oficiales.
+export type Disco = {
   kind: "uni" | "pilar" | "dato" | "dato2";
-  text: string;
-  mono?: string;
-  n?: string;
-  big?: string;
-  x: number; y: number; r: number; z: number;
+  big: string;
+  small?: string;
+  title: string;
+  rad: number;
+  x: number; y: number;
   mx?: number; my?: number;
 };
 
-export const floaters: Flotante[] = [
-  { kind: "uni", mono: "UNER", text: "Universidad Nacional de Entre Ríos", x: 6, y: 19, r: -4, z: 1.1, mx: 6, my: 31 },
-  { kind: "uni", mono: "UNAM", text: "UNAM, México", x: 70, y: 14, r: 3, z: 0.9, mx: 50, my: 9 },
-  { kind: "uni", mono: "UADER", text: "UADER", x: 24, y: 12, r: 2, z: 1.3 },
-  { kind: "uni", mono: "UTN", text: "UTN", x: 80, y: 33, r: -3, z: 1.2, mx: 56, my: 66 },
-  { kind: "uni", mono: "UCU", text: "Universidad de Concepción del Uruguay", x: 3, y: 45, r: 3, z: 0.8, mx: 50, my: 84 },
-  { kind: "uni", mono: "UMNG", text: "Universidad Militar Nueva Granada", x: 74, y: 60, r: -2, z: 1.0 },
-  { kind: "uni", mono: "PG", text: "Politécnico Grancolombiano", x: 12, y: 79, r: -3, z: 1.2 },
-  { kind: "uni", mono: "LN", text: "Polo Tecnológico La Nube", x: 58, y: 85, r: 4, z: 0.9 },
-  { kind: "pilar", n: pillars[0].n, text: pillars[0].title, x: 27, y: 30, r: -5, z: 1.4, mx: 4, my: 12 },
-  { kind: "pilar", n: pillars[1].n, text: pillars[1].title, x: 60, y: 24, r: 4, z: 1.0, mx: 4, my: 67 },
-  { kind: "pilar", n: pillars[2].n, text: pillars[2].title, x: 20, y: 62, r: 3, z: 1.3 },
-  { kind: "pilar", n: pillars[3].n, text: pillars[3].title, x: 68, y: 73, r: -4, z: 1.1, mx: 2, my: 88 },
-  { kind: "dato", big: "16", text: "tipos de juegos", x: 44, y: 11, r: 2, z: 0.9, mx: 34, my: 22 },
-  { kind: "dato", text: "Un docente decide", x: 80, y: 48, r: -5, z: 1.2, mx: 52, my: 30 },
-  { kind: "dato2", text: "Privacidad por diseño", x: 36, y: 87, r: 3, z: 1.0, mx: 20, my: 76 },
-  { kind: "dato2", big: "7–9", text: "años de edad", x: 7, y: 31, r: 5, z: 0.8 },
-  { kind: "dato", text: "Todo es trazable", x: 82, y: 84, r: 3, z: 1.0 },
+export const discs: Disco[] = [
+  { kind: "uni", big: "UNER", small: "Entre Ríos", title: "Universidad Nacional de Entre Ríos", rad: 50, x: 6, y: 19, mx: 6, my: 31 },
+  { kind: "uni", big: "UNAM", small: "México", title: "UNAM, México", rad: 48, x: 70, y: 14, mx: 50, my: 9 },
+  { kind: "uni", big: "UADER", title: "UADER", rad: 46, x: 24, y: 12 },
+  { kind: "uni", big: "UTN", title: "UTN", rad: 44, x: 80, y: 33, mx: 56, my: 66 },
+  { kind: "uni", big: "UCU", small: "Uruguay", title: "Universidad de Concepción del Uruguay", rad: 46, x: 3, y: 45, mx: 50, my: 84 },
+  { kind: "uni", big: "UMNG", small: "Nueva Granada", title: "Universidad Militar Nueva Granada", rad: 50, x: 74, y: 60 },
+  { kind: "uni", big: "PG", small: "Grancolombiano", title: "Politécnico Grancolombiano", rad: 48, x: 12, y: 79 },
+  { kind: "uni", big: "LN", small: "La Nube", title: "Polo Tecnológico La Nube", rad: 44, x: 58, y: 85 },
+  { kind: "pilar", big: pillars[0].n, small: "Juego", title: pillars[0].title, rad: 58, x: 27, y: 30, mx: 4, my: 12 },
+  { kind: "pilar", big: pillars[1].n, small: "D.A.L.A.", title: pillars[1].title, rad: 58, x: 60, y: 24, mx: 4, my: 67 },
+  { kind: "pilar", big: pillars[2].n, small: "Grafo + IA", title: pillars[2].title, rad: 58, x: 20, y: 62 },
+  { kind: "pilar", big: pillars[3].n, small: "Docente", title: pillars[3].title, rad: 56, x: 68, y: 73, mx: 2, my: 88 },
+  { kind: "dato", big: "16", small: "juegos", title: "16 tipos de juegos", rad: 52, x: 44, y: 11, mx: 34, my: 22 },
+  { kind: "dato", big: "Docente", small: "decide", title: "Un docente decide", rad: 56, x: 80, y: 48, mx: 52, my: 30 },
+  { kind: "dato2", big: "Privacidad", small: "por diseño", title: "Privacidad por diseño", rad: 58, x: 36, y: 87, mx: 20, my: 76 },
+  { kind: "dato2", big: "7–9", small: "años", title: "Chicos de 7 a 9 años", rad: 48, x: 7, y: 31 },
+  { kind: "dato", big: "Trazable", small: "todo es", title: "Todo es trazable", rad: 54, x: 82, y: 84 },
 ];
