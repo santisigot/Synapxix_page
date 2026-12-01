@@ -133,7 +133,8 @@ check(!/why__card--blanco/.test(html), 'la tarjeta "Un docente decide" no puede 
   check(tilt.length > 0, 'debe existir el estilo compartido .tilt__card');
   check(!tilt.some((r) => /will-change|filter:|scale\(/.test(r)), '.tilt__card no debe usar will-change, filter ni scale() (el texto se ve borroso)');
   check((`${html}${css}`.match(/min-height:\s*100svh/g) ?? []).length >= 3, 'el hero, D.A.L.A. y el contacto deben ocupar toda la pantalla (min-height: 100svh)');
-  check((html.match(/class="(?:[^"]*\s)?divider(?:\s[^"]*)?"/g) ?? []).length === 3, 'deben verse 3 separadores entre secciones de fondo claro contiguas');
+  check(!/class="(?:[^"]*\s)?divider(?:\s[^"]*)?"/.test(html), 'no debe haber separadores entre secciones (se quitaron a pedido)');
+  check((html.match(/class="marquee__row /g) ?? []).length === 2, 'la banda bajo el hero debe tener dos filas en sentidos opuestos');
 }
 check(/href="mailto:[^"]+"/.test(html), 'falta enlace mailto:');
 check(!/Precio|\$100|Suscrib/i.test(html), 'aparece contenido de precios/suscripción');

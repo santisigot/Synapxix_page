@@ -1,26 +1,52 @@
 ---
 import { marquee } from "../content";
+// Segunda fila: mismas frases en otro orden, para que las dos filas no coincidan
+const fila2 = [...marquee.slice(2), ...marquee.slice(0, 2)];
+const filas = [
+  { items: marquee, cls: "marquee__row--solid", oculta: false },
+  { items: fila2, cls: "marquee__row--outline", oculta: true },
+];
 ---
-<div class="marquee" role="region" aria-label="Lo que nos define">
-  <div class="marquee__track">
-    {[0, 1, 2, 3].map((copy) => (
-      <ul class="marquee__group" aria-hidden={copy > 0 ? "true" : undefined}>
-        {marquee.map((item) => (
-          <li>
-            <span>{item}</span>
-            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.4L21 9.3l-4.9 4.3L17.6 21 12 17.6 6.4 21l1.5-7.4L3 9.3l6.4-.9z" fill="currentColor"/></svg>
-          </li>
+<!--
+  Banda bajo el hero: dos filas que corren en sentidos opuestos (una de texto lleno y otra solo con contorno).
+  Se aceleran un poco cuando se hace scroll y se pausan al pasar el mouse o fuera de pantalla (src/scripts/marquee.ts).
+  La segunda fila repite las frases, por eso queda oculta para lectores de pantalla.
+-->
+<div class="marquee" role="region" aria-label="Lo que nos define" data-marquee>
+  {filas.map((f) => (
+    <div class={`marquee__row ${f.cls}`} aria-hidden={f.oculta ? "true" : undefined}>
+      <div class="marquee__track">
+        {[0, 1, 2, 3].map((copy) => (
+          <ul class="marquee__group" aria-hidden={copy > 0 ? "true" : undefined}>
+            {f.items.map((item) => (
+              <li>
+                <span>{item}</span>
+                <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.4L21 9.3l-4.9 4.3L17.6 21 12 17.6 6.4 21l1.5-7.4L3 9.3l6.4-.9z" fill="currentColor"/></svg>
+              </li>
+            ))}
+          </ul>
         ))}
-      </ul>
-    ))}
-  </div>
+      </div>
+    </div>
+  ))}
 </div>
 <style>
-  .marquee { overflow: hidden; background: var(--cielo); color: var(--noche); padding: 22px 0; margin-top: -1px; }
-  .marquee__track { display: flex; width: max-content; animation: desplazar 32s linear infinite; }
-  .marquee__group { display: flex; flex-shrink: 0; gap: 40px; margin: 0; padding: 0 20px; list-style: none; }
-  .marquee li { display: flex; align-items: center; gap: 40px; font-family: var(--font-titulo); font-weight: 700; font-size: clamp(1.25rem, 2.6vw, 1.75rem); white-space: nowrap; }
-  .marquee svg { color: var(--violeta); }
+  .marquee { overflow: hidden; overflow: clip; display: grid; gap: 6px; background: var(--cielo); color: var(--noche); padding: clamp(22px, 3vw, 36px) 0; margin-top: -1px; }
+  .marquee__row { overflow: hidden; overflow: clip; }
+  .marquee__track { display: flex; width: max-content; animation: desplazar 46s linear infinite; }
+  .marquee__row--outline .marquee__track { animation-direction: reverse; animation-duration: 58s; }
+  .marquee:hover .marquee__track, .marquee[data-vis="0"] .marquee__track { animation-play-state: paused; }
+  .marquee__group { display: flex; flex-shrink: 0; gap: clamp(28px, 4vw, 56px); margin: 0; padding: 0 clamp(14px, 2vw, 28px); list-style: none; }
+  .marquee li { display: flex; align-items: center; gap: clamp(28px, 4vw, 56px); font-family: var(--font-titulo); font-weight: 800; font-size: clamp(2rem, 5.2vw, 4.25rem); line-height: 1.1; letter-spacing: -0.035em; white-space: nowrap; }
+  /* Fila con contorno: letras huecas, solo el trazo */
+  .marquee__row--outline li span { color: transparent; -webkit-text-stroke: 1.5px var(--noche); }
+  .marquee svg { flex-shrink: 0; color: var(--violeta); animation: girar 14s linear infinite; }
+  .marquee__row--outline svg { animation-direction: reverse; }
   @keyframes desplazar { to { transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { .marquee__track { animation: none; } }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .marquee__track, .marquee svg { animation: none; } }
 </style>
+<script>
+  import { initMarquee } from "../scripts/marquee";
+  initMarquee();
+</script>

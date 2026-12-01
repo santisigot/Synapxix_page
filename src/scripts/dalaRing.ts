@@ -65,7 +65,8 @@ export function initDalaRing(): void {
   // Saltar a un paso: se desplaza la página hasta el punto del tramo donde ese paso queda activo
   function ir(i: number) {
     const top = sec!.getBoundingClientRect().top + window.scrollY;
-    const y = top + runway() * HOLD * ((i + 0.5) / N);
+    // justo donde el punto llega al nodo (el arco queda completo hasta ahí, no a medias)
+    const y = top + runway() * HOLD * (i / N + 0.004);
     window.scrollTo({ top: y, behavior: "smooth" });
   }
   steps.forEach((s, i) => {
