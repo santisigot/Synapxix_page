@@ -33,9 +33,8 @@ if (html.includes('.example')) console.warn('verify: AVISO — el correo de cont
 // 18 tarjetas con efecto: 3 Gusto/Interés/Nivel + 3 Por qué + 4 Docentes + 8 Respaldo (los Pilares usan el carrusel 3D)
 check((html.match(/class="split"/g) ?? []).length === 43, 'deben animarse 43 textos con SplitText: 7 títulos de sección + título y texto de las 18 tarjetas');
 check((html.match(/<(?:div|li)[^>]*\sdata-tilt[\s>]/g) ?? []).length === 18, 'las 18 tarjetas deben ser inclinables (data-tilt)');
-// 18 tarjetas inclinables + 6 filas de D.A.L.A. entran con "settle" (como el texto)
-check((html.match(/<(?:div|li)[^>]*class="[^"]*\bsettle\b/g) ?? []).length === 24, 'las 18 tarjetas y las 6 filas de D.A.L.A. deben entrar con el efecto "settle" (como el texto)');
-check(!/class="dala__row[^"]*\breveal\b/.test(html), 'las filas de D.A.L.A. no deben usar el fundido simple (.reveal)');
+// Las 18 tarjetas inclinables entran con "settle" (como el texto)
+check((html.match(/<(?:div|li)[^>]*class="[^"]*\bsettle\b/g) ?? []).length === 18, 'las 18 tarjetas deben entrar con el efecto "settle" (como el texto)');
 // Pilares: carrusel 3D curvo controlado por el scroll (WebGL), con listado accesible de respaldo
 check(/<section[^>]*\sdata-pillars[\s>]/.test(html) && /<canvas[^>]*class="pillars__canvas"/.test(html), 'la sección de pilares debe tener el escenario con el canvas del carrusel 3D');
 check((html.match(/<article[^>]*\sdata-pillar[\s>]/g) ?? []).length === 4, 'los 4 pilares deben seguir en el HTML como listado accesible (respaldo sin WebGL)');
@@ -77,12 +76,17 @@ check(has('hstage--violeta'), 'la tarjeta del contacto debe ser violeta (que com
     check(hero.includes(`>${n}<`), `entre los discos debe estar "${n}"`);
 }
 check(has('dataset.tone') && (html.match(/<section[^>]*\sdata-nav="/g) ?? []).length === 3, 'la barra debe tomar el color del hero y D.A.L.A. (noche) y del contacto (violeta): 3 secciones con data-nav');
-// D.A.L.A.: 6 filas desplegables nativas (<details>/<summary>), con respuesta animada por script
-check((html.match(/<details[^>]*class="dala__row[^"]*"/g) ?? []).length === 6, 'los 6 pasos de D.A.L.A. deben ser filas <details> nativas');
-check((html.match(/<summary[^>]*class="dala__sum"/g) ?? []).length === 6, 'cada fila debe tener su <summary> nativo (accesible con Enter/Espacio)');
-check((html.match(/class="dala__answer"/g) ?? []).length === 6, 'cada fila debe tener su resumen/respuesta');
-check((html.match(/<details[^>]*class="dala__row[^"]*"[^>]*\sopen[\s>]/g) ?? []).length === 1, 'solo la primera fila debe venir abierta');
-check(!html.includes('dala__step'), 'las tarjetas/línea de tiempo anteriores deben haberse reemplazado');
+// D.A.L.A.: ciclo en anillo que avanza con el scroll (lo anima dalaRing.ts); sin JS queda la lista de los 6 pasos
+{
+  const dala = (html.match(/<section[^>]*\sdata-dala[\s>][\s\S]*?<\/section>/) ?? [''])[0];
+  check(dala.length > 0, 'debe existir la sección de D.A.L.A.');
+  check((dala.match(/<li[^>]*class="dala__step[ "]/g) ?? []).length === 6, 'los 6 pasos de D.A.L.A. deben ser elementos de una lista ordenada');
+  check(/<ol[^>]*class="dala__steps"/.test(dala), 'los pasos van en una <ol> (sirve de respaldo sin JavaScript)');
+  check(/<svg[^>]*class="dala__ring"/.test(dala) && /class="dala__dot"/.test(dala), 'debe haber un anillo (svg) con un punto que recorre el ciclo');
+  check(/<div[^>]*class="dala__panel"[^>]*aria-live="polite"/.test(dala), 'el paso activo se muestra en un panel anunciado a lectores de pantalla (aria-live)');
+  check(!/<details|dala__row|dala__sum/.test(dala), 'las filas desplegables anteriores deben haberse reemplazado');
+  check(!/gradient\(|blur\(/.test(dala), 'D.A.L.A. no usa degradados ni brillos difusos');
+}
 check(!has('hchip'), 'las etiquetas flotantes (Gusto, Interés, Nivel) deben haberse quitado');
 check((html.match(/class="hspark/g) ?? []).length >= 3, 'debe haber destellos sutiles alrededor de la tarjeta');
 check(!has('hero__card') && !has('contact__art'), 'las ilustraciones estáticas anteriores deben haberse reemplazado');
