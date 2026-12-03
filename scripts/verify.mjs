@@ -107,7 +107,8 @@ check(!has('Confirmada'), 'ninguna institución debe llevar el sello "Confirmada
   for (const [host, n] of Object.entries(links))
     check(new RegExp(`<a[^>]*href="https://${host.replace(/\./g, '\.')}/"[^>]*target="_blank"[^>]*rel="noopener noreferrer"`).test(sec), `el logo de ${n} debe enlazar a https://${host}/ (nueva pestaña, rel seguro)`);
   check((sec.match(/<img[^>]*class="backer__logo"[^>]*alt="[^"]+"/g) ?? []).length >= 8, 'cada logo debe ser una imagen con texto alternativo');
-  check((sec.match(/class="backers__row /g) ?? []).length === 2, 'los logos corren en dos filas de sentidos opuestos');
+  check((sec.match(/class="backers__row"/g) ?? []).length === 1, 'los logos corren en una sola fila (un solo carrusel)');
+  check(!/Pasá el mouse o tocá/.test(sec), 'no debe aparecer el texto guía bajo los logos');
   check(/class="backers__info"[^>]*aria-live="polite"/.test(sec), 'debe haber un panel que cuenta qué aporta la institución resaltada');
   check(!/<a[^>]*class="backer[^"]*"[^>]*>(?:(?!<\/a>)[\s\S])*gradient/.test(sec), 'los logos no llevan degradados');
 }
