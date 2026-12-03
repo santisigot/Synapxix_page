@@ -146,6 +146,13 @@ check(!/why__card--blanco/.test(html), 'la tarjeta "Un docente decide" no puede 
   check(!/class="marquee/.test(html), 'la banda de frases bajo el hero se quitó a pedido');
   check(!/class="(?:[^"]*\s)?divider(?:\s[^"]*)?"/.test(html), 'no debe haber separadores entre secciones (se quitaron a pedido)');
 }
+{
+  // Caché: el HTML siempre se revalida (así cualquier navegador ve la última versión); los archivos con hash en /_astro son inmutables
+  const v = existsSync('vercel.json') ? JSON.parse(readFileSync('vercel.json', 'utf8')) : { headers: [] };
+  const regla = (src) => (v.headers ?? []).find((h) => h.source.includes(src))?.headers?.[0]?.value ?? '';
+  check(/must-revalidate/.test(regla('(?!_astro/)')) && /max-age=0/.test(regla('(?!_astro/)')), 'vercel.json: las páginas (HTML) deben revalidarse siempre (max-age=0, must-revalidate)');
+  check(/immutable/.test(regla('/_astro/')), 'vercel.json: los archivos con hash de /_astro deben ser inmutables');
+}
 check(/href="mailto:[^"]+"/.test(html), 'falta enlace mailto:');
 check(!/Precio|\$100|Suscrib/i.test(html), 'aparece contenido de precios/suscripción');
 // T4: por qué, D.A.L.A., pilares
