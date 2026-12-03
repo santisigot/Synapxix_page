@@ -64,11 +64,13 @@ const tonos = ["cielo", "lavanda", "violeta", "cielo"];
   .pillars[data-reel="on"] .pillars__canvas { display: block; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline: none; }
   .pillars[data-reel="on"] .pillars__canvas:active { cursor: grabbing; }
   .pillars[data-reel="on"] .pillars__canvas:focus-visible { outline: 2px solid var(--cielo); outline-offset: -8px; }
-  /* Móvil: el título en dos líneas, arriba, y la tarjeta central (ancha y baja) debajo */
+  /* Móvil: el título (dos líneas) arriba y el carrusel en el espacio que queda debajo: las tarjetas nunca lo tapan */
   @media (max-width: 700px) {
-    .pillars[data-reel="on"] .pillars__head { padding-top: 92px; }
+    .pillars[data-reel="on"] .pillars__stage { grid-template-rows: auto minmax(0, 1fr); align-items: stretch; place-items: stretch; }
+    .pillars[data-reel="on"] .pillars__head { position: relative; inset: auto; padding: 92px 0 6px; }
     .pillars[data-reel="on"] .pillars__h2 { font-size: 18vw; line-height: 0.9; }
     .pillars[data-reel="on"] .pillars__h2 :global(.split) { display: flex; flex-direction: column; align-items: center; }
+    .pillars[data-reel="on"] .pillars__canvas { position: relative; inset: auto; width: 100%; height: 100%; min-height: 0; }
   }
   /* Listado accesible: fuera de la vista pero disponible para lectores de pantalla */
   .pillars[data-reel="on"] .pillars__list { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

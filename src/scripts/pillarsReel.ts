@@ -161,8 +161,9 @@ async function montar(
   let escala = 1;
   let baseY = 0; // las tarjetas bajan un poco para dejarle sitio al título arriba
   const ajustar = () => {
-    const w = Math.max(1, stage.clientWidth);
-    const h = Math.max(1, stage.clientHeight);
+    // Se mide el canvas (no la sección): en móvil queda debajo del título y no lo tapa
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -171,11 +172,12 @@ async function montar(
     const frac = w >= 900 ? 0.4 : w <= 520 ? 0.77 : 0.77 + ((w - 520) / 380) * (0.4 - 0.77);
     const k = 2 * Math.tan((FOV * Math.PI) / 360) * camera.aspect;
     escala = (frac * k * CAM_Z) / (ANCHO + frac * k * (PROF_PISTA - 0.28));
-    baseY = -(w >= 900 ? 0.4 : 0.18) * escala;
+    baseY = -(w >= 900 ? 0.4 : 0) * escala;
   };
   ajustar();
   const ro = new ResizeObserver(() => { ajustar(); pedirFrame(); });
   ro.observe(stage);
+  ro.observe(canvas);
 
   // ---------- meta (la fija el usuario) y fase (índice flotante que la persigue) ----------
   // Los índices son circulares: se puede seguir girando sin tope.
