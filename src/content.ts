@@ -89,15 +89,15 @@ export const backersIntro = {
   title: "Una red académica detrás del producto",
 };
 
-export const backers: { name: string; role: string }[] = [
-  { name: "Universidad Nacional de Entre Ríos", role: "Estudios y papers sobre salud mental y ambiental." },
-  { name: "UNAM, México", role: "Estudios y papers de psicopedagogía." },
-  { name: "Polo Tecnológico La Nube", role: "Vínculo entre universidades, escuelas y actores tecnológicos." },
-  { name: "UADER", role: "Articulación académica y práctica educativa." },
-  { name: "UTN", role: "Instrumentación conductual y ciencia de datos." },
-  { name: "Universidad de Concepción del Uruguay", role: "Adopción docente del aprendizaje adaptativo." },
-  { name: "Universidad Militar Nueva Granada", role: "Narrativas interactivas y diseño multimedia." },
-  { name: "Politécnico Grancolombiano", role: "Tecnologías adaptativas y analítica del aprendizaje." },
+export const backers: { id: string; name: string; role: string; href: string }[] = [
+  { id: "uner", name: "Universidad Nacional de Entre Ríos", role: "Estudios y papers sobre salud mental y ambiental.", href: "https://uner.edu.ar/" },
+  { id: "unam", name: "UNAM, México", role: "Estudios y papers de psicopedagogía.", href: "https://www.unam.mx/" },
+  { id: "lanube", name: "Polo Tecnológico La Nube", role: "Vínculo entre universidades, escuelas y actores tecnológicos.", href: "https://lanube.cdeluruguay.gob.ar/" },
+  { id: "uader", name: "UADER", role: "Articulación académica y práctica educativa.", href: "https://uader.edu.ar/" },
+  { id: "utn", name: "UTN", role: "Instrumentación conductual y ciencia de datos.", href: "https://www.frcu.utn.edu.ar/" },
+  { id: "ucu", name: "Universidad de Concepción del Uruguay", role: "Adopción docente del aprendizaje adaptativo.", href: "https://ucu.edu.ar/" },
+  { id: "umng", name: "Universidad Militar Nueva Granada", role: "Narrativas interactivas y diseño multimedia.", href: "https://umng.edu.co/" },
+  { id: "poli", name: "Politécnico Grancolombiano", role: "Tecnologías adaptativas y analítica del aprendizaje.", href: "https://www.poli.edu.co/" },
 ];
 
 export const contact = {

@@ -30,10 +30,10 @@ check(!/instituciones académicas/.test(html), 'el contador no debe llamar "acad
 if (html.includes('.example')) console.warn('verify: AVISO — el correo de contacto sigue siendo el de ejemplo (src/config.ts).');
 // Efecto de palabras que se asientan en los títulos de sección
 // 18 tarjetas con efecto: 3 Gusto/Interés/Nivel + 3 Por qué + 4 Docentes + 8 Respaldo (los Pilares usan el carrusel 3D)
-check((html.match(/class="split"/g) ?? []).length === 43, 'deben animarse 43 textos con SplitText: 7 títulos de sección + título y texto de las 18 tarjetas');
-check((html.match(/<(?:div|li)[^>]*\sdata-tilt[\s>]/g) ?? []).length === 18, 'las 18 tarjetas deben ser inclinables (data-tilt)');
+check((html.match(/class="split"/g) ?? []).length === 27, 'deben animarse 27 textos con SplitText: 7 títulos de sección + título y texto de las 10 tarjetas');
+check((html.match(/<(?:div|li)[^>]*\sdata-tilt[\s>]/g) ?? []).length === 10, 'las 10 tarjetas deben ser inclinables (data-tilt)');
 // Las 18 tarjetas inclinables entran con "settle" (como el texto)
-check((html.match(/<(?:div|li)[^>]*class="[^"]*\bsettle\b/g) ?? []).length === 18, 'las 18 tarjetas deben entrar con el efecto "settle" (como el texto)');
+check((html.match(/<(?:div|li)[^>]*class="[^"]*\bsettle\b/g) ?? []).length === 10, 'las 10 tarjetas deben entrar con el efecto "settle" (como el texto)');
 // Pilares: carrusel 3D curvo controlado por el scroll (WebGL), con listado accesible de respaldo
 check(/<section[^>]*\sdata-pillars[\s>]/.test(html) && /<canvas[^>]*class="pillars__canvas"/.test(html), 'la sección de pilares debe tener el escenario con el canvas del carrusel 3D');
 check((html.match(/<article[^>]*\sdata-pillar[\s>]/g) ?? []).length === 4, 'los 4 pilares deben seguir en el HTML como listado accesible (respaldo sin WebGL)');
@@ -100,7 +100,17 @@ for (const a of ['respaldo', 'contacto']) check(has(`id="${a}"`), `falta id="${a
 // Secciones y marcas quitadas a pedido
 check(!has('id="equipo"') && !has('Hacia la demo') && !has('Fernando Hirschfeld'), 'no deben aparecer las secciones "Qué sigue" ni "El equipo"');
 check(!has('Confirmada'), 'ninguna institución debe llevar el sello "Confirmada"');
-check((html.match(/class="backer /g) ?? []).length === 8, 'deben verse las 8 instituciones con el mismo formato');
+{
+  // Respaldo académico: los logos de las 8 instituciones recorren la pantalla y cada uno lleva a su web
+  const sec = (html.match(/<section[^>]*id="respaldo"[\s\S]*?<\/section>/) ?? [''])[0];
+  const links = { 'uner.edu.ar': 'UNER', 'www.unam.mx': 'UNAM', 'lanube.cdeluruguay.gob.ar': 'La Nube', 'uader.edu.ar': 'UADER', 'www.frcu.utn.edu.ar': 'UTN', 'ucu.edu.ar': 'UCU', 'umng.edu.co': 'UMNG', 'www.poli.edu.co': 'Poli' };
+  for (const [host, n] of Object.entries(links))
+    check(new RegExp(`<a[^>]*href="https://${host.replace(/\./g, '\.')}/"[^>]*target="_blank"[^>]*rel="noopener noreferrer"`).test(sec), `el logo de ${n} debe enlazar a https://${host}/ (nueva pestaña, rel seguro)`);
+  check((sec.match(/<img[^>]*class="backer__logo"[^>]*alt="[^"]+"/g) ?? []).length >= 8, 'cada logo debe ser una imagen con texto alternativo');
+  check((sec.match(/class="backers__row /g) ?? []).length === 2, 'los logos corren en dos filas de sentidos opuestos');
+  check(/class="backers__info"[^>]*aria-live="polite"/.test(sec), 'debe haber un panel que cuenta qué aporta la institución resaltada');
+  check(!/<a[^>]*class="backer[^"]*"[^>]*>(?:(?!<\/a>)[\s\S])*gradient/.test(sec), 'los logos no llevan degradados');
+}
 check(!/why__card--blanco/.test(html), 'la tarjeta "Un docente decide" no puede ser blanca sobre fondo casi blanco');
 {
   const css = existsSync('dist/_astro')
