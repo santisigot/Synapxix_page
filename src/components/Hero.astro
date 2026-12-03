@@ -11,6 +11,13 @@ import umng from "../assets/universidades/umng.webp";
 import poli from "../assets/universidades/poli.webp";
 
 const logos: Record<string, ImageMetadata> = { uner, unam, lanube, uader, utn, ucu, umng, poli };
+// Tamaño máximo del logo dentro del disco (en fracción del diámetro): la diagonal del logo no pasa del 86% del disco,
+// así las esquinas de logos anchos (como el Politécnico) nunca se salen del círculo.
+const ajuste = (m: ImageMetadata) => {
+  const a = m.width / m.height;
+  const h = Math.min(0.62, 0.86 / Math.sqrt(1 + a * a));
+  return `--lw:${Math.min(0.84, a * h).toFixed(3)};--lh:${h.toFixed(3)};`;
+};
 // Iconos de línea (24x24, trazo) para los discos de pilares y datos clave
 const iconos: Record<string, string> = {
   game: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.2v4.6M4.7 12.5h4.6"/><circle cx="16" cy="11.6" r="0.9" fill="currentColor"/><circle cx="18.6" cy="14" r="0.9" fill="currentColor"/>',
@@ -53,7 +60,7 @@ const factor = (t: string, conIcono: boolean) => (t.length <= 2 ? 0.4 : t.length
           data-my={d.my}
           data-i={i}
         >
-          {d.logo && <img class="disc__logo" src={logos[d.logo].src} width={logos[d.logo].width} height={logos[d.logo].height} alt={`Logo de ${d.title}`} decoding="async" draggable="false" />}
+          {d.logo && <img class="disc__logo" style={ajuste(logos[d.logo])} src={logos[d.logo].src} width={logos[d.logo].width} height={logos[d.logo].height} alt={`Logo de ${d.title}`} decoding="async" draggable="false" />}
           {d.icon && <svg class="disc__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={iconos[d.icon]} />}
           {!d.logo && <span class="disc__big">{d.big}</span>}
           {d.small && <span class="disc__small">{d.small}</span>}
@@ -114,7 +121,7 @@ const factor = (t: string, conIcono: boolean) => (t.length <= 2 ? 0.4 : t.length
   .disc.is-drag { cursor: grabbing; }
   .hero[data-live] .disc { pointer-events: auto; }
   /* Universidades: su logo sobre el disco blanco (multiply funde el fondo de cada imagen) */
-  .disc__logo { display: block; width: auto; height: auto; max-width: calc(var(--d, 100) * 0.84px); max-height: calc(var(--d, 100) * 0.62px); object-fit: contain; mix-blend-mode: multiply; pointer-events: none; -webkit-user-drag: none; }
+  .disc__logo { display: block; width: auto; height: auto; max-width: calc(var(--d, 100) * var(--lw, 0.7) * 1px); max-height: calc(var(--d, 100) * var(--lh, 0.5) * 1px); object-fit: contain; mix-blend-mode: multiply; pointer-events: none; -webkit-user-drag: none; }
   .disc__icon { display: block; width: calc(var(--d, 100) * 0.24px); height: calc(var(--d, 100) * 0.24px); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 1px; }
   .disc--pilar .disc__icon { color: var(--violeta); }
   .disc__big { font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-size: calc(var(--d, 100) * var(--f) * 1px); }
