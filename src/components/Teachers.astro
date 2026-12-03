@@ -27,12 +27,15 @@ const icons: Record<string, string> = {
     <div class="teachers__grid">
       {teacherBenefits.map((b, i) => (
         <div class="tilt settle" data-tilt style={`--k:${i}`}>
-        <article class="benefit tilt__card">
+        <article class={`benefit benefit--${i + 1} tilt__card`}>
+          <span class="benefit__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
           <span class="benefit__icon" aria-hidden="true">
-            <svg width="42" height="42" viewBox="0 0 32 32" fill="none" stroke="var(--noche)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[b.icon]} />
+            <svg width="56" height="56" viewBox="0 0 32 32" fill="none" stroke="var(--noche)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={icons[b.icon]} />
           </span>
-          <h3><SplitText text={b.title} delay={320 + i * 150} /></h3>
-          <p><SplitText text={b.text} delay={420 + i * 150} /></p>
+          <div class="benefit__body">
+            <h3><SplitText text={b.title} delay={320 + i * 150} /></h3>
+            <p><SplitText text={b.text} delay={420 + i * 150} /></p>
+          </div>
         </article>
         </div>
       ))}
@@ -44,10 +47,18 @@ const icons: Record<string, string> = {
   .teachers__side { display: grid; gap: 24px; justify-items: start; }
   .teachers__side p { max-width: 520px; font-size: 1.0625rem; color: rgba(16, 46, 74, 0.78); }
   .teachers__grid { display: grid; gap: 20px; margin-top: clamp(40px, 6vw, 72px); }
-  .benefit { display: grid; gap: 14px; align-content: start; padding: 32px; border-radius: var(--radio-tarjeta); background: #fff; border: 1px solid var(--linea); }
-  .benefit__icon { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 20px; background: var(--violeta-suave); }
-  .benefit h3 { font-size: 1.5rem; margin-top: 8px; }
-  .benefit p { color: rgba(16, 46, 74, 0.8); }
+  /* Cuatro cartas de color plano de la marca: dibujo arriba, título y texto abajo (más altas, más editoriales) */
+  .benefit { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 14px; align-content: start; min-height: 340px; padding: 28px; border-radius: var(--radio-tarjeta); color: var(--noche); }
+  .benefit--1 { background: var(--cielo-suave); }
+  .benefit--2 { background: var(--noche); color: #fff; }
+  .benefit--3 { background: var(--violeta); color: #fff; }
+  .benefit--4 { background: var(--lavanda-suave); }
+  .benefit__num { position: absolute; top: 24px; right: 28px; font-family: var(--font-titulo); font-weight: 800; font-size: 1rem; letter-spacing: 0.12em; opacity: 0.55; }
+  .benefit__icon { display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: #fff; }
+  .benefit__icon svg { width: 56px; height: 56px; }
+  .benefit__body { display: grid; gap: 10px; align-content: end; }
+  .benefit h3 { font-size: 1.625rem; line-height: 1.1; letter-spacing: -0.02em; }
+  .benefit p { color: inherit; opacity: 0.86; line-height: 1.5; }
   @media (min-width: 720px) { .teachers__grid { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 860px) { .teachers__top { grid-template-columns: 1fr 1fr; gap: 72px; } }
   @media (min-width: 1100px) { .teachers__grid { grid-template-columns: repeat(4, 1fr); } }
