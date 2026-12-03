@@ -123,24 +123,26 @@ export type Disco = {
   rad: number;
   x: number; y: number;
   mx?: number; my?: number;
+  logo?: string; // universidades: id del logo (src/assets/universidades)
+  icon?: string; // pilares y datos: nombre del icono (ver Hero.astro)
 };
 
 export const discs: Disco[] = [
-  { kind: "uni", big: "UNER", small: "Entre Ríos", title: "Universidad Nacional de Entre Ríos", rad: 50, x: 6, y: 19, mx: 6, my: 31 },
-  { kind: "uni", big: "UNAM", small: "México", title: "UNAM, México", rad: 48, x: 70, y: 14, mx: 50, my: 9 },
-  { kind: "uni", big: "UADER", title: "UADER", rad: 46, x: 24, y: 12 },
-  { kind: "uni", big: "UTN", title: "UTN", rad: 44, x: 80, y: 33, mx: 56, my: 66 },
-  { kind: "uni", big: "UCU", small: "Uruguay", title: "Universidad de Concepción del Uruguay", rad: 46, x: 3, y: 45, mx: 50, my: 84 },
-  { kind: "uni", big: "UMNG", small: "Nueva Granada", title: "Universidad Militar Nueva Granada", rad: 50, x: 74, y: 60 },
-  { kind: "uni", big: "PG", small: "Grancolombiano", title: "Politécnico Grancolombiano", rad: 48, x: 12, y: 79 },
-  { kind: "uni", big: "LN", small: "La Nube", title: "Polo Tecnológico La Nube", rad: 44, x: 58, y: 85 },
-  { kind: "pilar", big: pillars[0].n, small: "Juego", title: pillars[0].title, rad: 58, x: 27, y: 30, mx: 4, my: 12 },
-  { kind: "pilar", big: pillars[1].n, small: "D.A.L.A.", title: pillars[1].title, rad: 58, x: 60, y: 24, mx: 4, my: 67 },
-  { kind: "pilar", big: pillars[2].n, small: "Grafo + IA", title: pillars[2].title, rad: 58, x: 20, y: 62 },
-  { kind: "pilar", big: pillars[3].n, small: "Docente", title: pillars[3].title, rad: 56, x: 68, y: 73, mx: 2, my: 88 },
-  { kind: "dato", big: "16", small: "juegos", title: "16 tipos de juegos", rad: 52, x: 44, y: 11, mx: 34, my: 22 },
-  { kind: "dato", big: "Docente", small: "decide", title: "Un docente decide", rad: 56, x: 80, y: 48, mx: 52, my: 30 },
-  { kind: "dato2", big: "Privacidad", small: "por diseño", title: "Privacidad por diseño", rad: 58, x: 36, y: 87, mx: 20, my: 76 },
-  { kind: "dato2", big: "7–9", small: "años", title: "Chicos de 7 a 9 años", rad: 48, x: 7, y: 31 },
-  { kind: "dato", big: "Trazable", small: "todo es", title: "Todo es trazable", rad: 54, x: 82, y: 84 },
+  { kind: "uni", logo: "uner", big: "UNER", title: "Universidad Nacional de Entre Ríos", rad: 60, x: 6, y: 19, mx: 6, my: 31 },
+  { kind: "uni", logo: "unam", big: "UNAM", title: "UNAM, México", rad: 58, x: 70, y: 14, mx: 50, my: 9 },
+  { kind: "uni", logo: "uader", big: "UADER", title: "UADER", rad: 56, x: 24, y: 12 },
+  { kind: "uni", logo: "utn", big: "UTN", title: "UTN", rad: 54, x: 80, y: 33, mx: 56, my: 66 },
+  { kind: "uni", logo: "ucu", big: "UCU", title: "Universidad de Concepción del Uruguay", rad: 56, x: 3, y: 45, mx: 50, my: 84 },
+  { kind: "uni", logo: "umng", big: "UMNG", title: "Universidad Militar Nueva Granada", rad: 60, x: 74, y: 60 },
+  { kind: "uni", logo: "poli", big: "PG", title: "Politécnico Grancolombiano", rad: 58, x: 12, y: 79 },
+  { kind: "uni", logo: "lanube", big: "LN", title: "Polo Tecnológico La Nube", rad: 54, x: 58, y: 85 },
+  { kind: "pilar", icon: "game", big: pillars[0].n, small: "Juego", title: pillars[0].title, rad: 58, x: 27, y: 30, mx: 4, my: 12 },
+  { kind: "pilar", icon: "loop", big: pillars[1].n, small: "D.A.L.A.", title: pillars[1].title, rad: 58, x: 60, y: 24, mx: 4, my: 67 },
+  { kind: "pilar", icon: "graph", big: pillars[2].n, small: "Grafo + IA", title: pillars[2].title, rad: 58, x: 20, y: 62 },
+  { kind: "pilar", icon: "screen", big: pillars[3].n, small: "Docente", title: pillars[3].title, rad: 56, x: 68, y: 73, mx: 2, my: 88 },
+  { kind: "dato", icon: "dice", big: "16", small: "juegos", title: "16 tipos de juegos", rad: 52, x: 44, y: 11, mx: 34, my: 22 },
+  { kind: "dato", icon: "person", big: "Docente", small: "decide", title: "Un docente decide", rad: 56, x: 80, y: 48, mx: 52, my: 30 },
+  { kind: "dato2", icon: "shield", big: "Privacidad", small: "por diseño", title: "Privacidad por diseño", rad: 58, x: 36, y: 87, mx: 20, my: 76 },
+  { kind: "dato2", icon: "star", big: "7–9", small: "años", title: "Chicos de 7 a 9 años", rad: 48, x: 7, y: 31 },
+  { kind: "dato", icon: "route", big: "Trazable", small: "todo es", title: "Todo es trazable", rad: 54, x: 82, y: 84 },
 ];

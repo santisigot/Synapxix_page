@@ -71,8 +71,8 @@ check(has('hstage--violeta'), 'la tarjeta del contacto debe ser violeta (que com
   check(plano.includes('Educación personalizada con juego e inteligencia artificial'), 'el hero debe llevar una frase (la propuesta del proyecto)');
   check(!/<a[\s>]/.test(hero), 'el hero no lleva botones ni enlaces: solo logo, Synapxix y la frase');
   check(!/data-foil-card/.test(hero), 'la tarjeta foil no va en el hero');
-  for (const n of ['UNER', 'UNAM', 'UADER', 'UTN', 'UCU', 'UMNG', 'PG', 'LN'])
-    check(hero.includes(`>${n}<`), `entre los discos debe estar "${n}"`);
+  check((hero.match(/<img[^>]*class="disc__logo"[^>]*alt="Logo de [^"]+"/g) ?? []).length === 8, 'los 8 discos de universidades deben mostrar su logo (imagen con texto alternativo), no solo texto');
+  check((hero.match(/<svg[^>]*class="disc__icon"/g) ?? []).length === 9, 'los 9 discos de pilares y datos clave deben llevar un icono');
 }
 check(has('dataset.tone') && (html.match(/<section[^>]*\sdata-nav="/g) ?? []).length === 3, 'la barra debe tomar el color del hero y D.A.L.A. (noche) y del contacto (violeta): 3 secciones con data-nav');
 // D.A.L.A.: ciclo en anillo que avanza con el scroll (lo anima dalaRing.ts); sin JS queda la lista de los 6 pasos

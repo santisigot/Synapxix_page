@@ -1,9 +1,31 @@
 ---
 import { hero, discs } from "../content";
 import logoSvg from "../assets/logo-animado.svg?raw";
+import uner from "../assets/universidades/uner.webp";
+import unam from "../assets/universidades/unam.webp";
+import lanube from "../assets/universidades/lanube.jpg";
+import uader from "../assets/universidades/uader.webp";
+import utn from "../assets/universidades/utn.webp";
+import ucu from "../assets/universidades/ucu.webp";
+import umng from "../assets/universidades/umng.webp";
+import poli from "../assets/universidades/poli.webp";
+
+const logos: Record<string, ImageMetadata> = { uner, unam, lanube, uader, utn, ucu, umng, poli };
+// Iconos de línea (24x24, trazo) para los discos de pilares y datos clave
+const iconos: Record<string, string> = {
+  game: '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.2v4.6M4.7 12.5h4.6"/><circle cx="16" cy="11.6" r="0.9" fill="currentColor"/><circle cx="18.6" cy="14" r="0.9" fill="currentColor"/>',
+  loop: '<path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18.5 3v4h-4"/><path d="M5.5 21v-4h4"/>',
+  graph: '<circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M8.2 7.6l7.6-1.2M7.2 9l3.8 7M16.8 8l-3.8 8"/>',
+  screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/><path d="M8.5 10l2.5 2.5L15.5 8"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/>',
+  person: '<circle cx="9" cy="8" r="3.3"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M16 11.5l2 2 3.6-3.9"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+  star: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  route: '<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h5.5a3.5 3.5 0 0 0 0-7h-1a3.5 3.5 0 0 1 0-7H17"/>',
+};
 
 // Tamaño del texto grande de cada disco, relativo a su diámetro (según cuántas letras tenga)
-const factor = (t: string) => (t.length <= 2 ? 0.4 : t.length <= 4 ? 0.3 : t.length <= 5 ? 0.25 : t.length <= 7 ? 0.2 : 0.165);
+const factor = (t: string, conIcono: boolean) => (t.length <= 2 ? 0.4 : t.length <= 4 ? 0.3 : t.length <= 5 ? 0.25 : t.length <= 7 ? 0.2 : 0.165) * (conIcono ? 0.78 : 1);
 ---
 <!--
   Hero: 1) al entrar se dibuja el logo (animación SVG del proyecto, una sola vez); 2) del logo salen discos con cosas clave del
@@ -23,7 +45,7 @@ const factor = (t: string) => (t.length <= 2 ? 0.4 : t.length <= 4 ? 0.3 : t.len
           class={`disc disc--${d.kind}`}
           role="img"
           aria-label={d.title}
-          style={`--f:${factor(d.big)};`}
+          style={`--f:${factor(d.big, !!d.icon)};`}
           data-rad={d.rad}
           data-x={d.x}
           data-y={d.y}
@@ -31,7 +53,9 @@ const factor = (t: string) => (t.length <= 2 ? 0.4 : t.length <= 4 ? 0.3 : t.len
           data-my={d.my}
           data-i={i}
         >
-          <span class="disc__big">{d.big}</span>
+          {d.logo && <img class="disc__logo" src={logos[d.logo].src} width={logos[d.logo].width} height={logos[d.logo].height} alt={`Logo de ${d.title}`} decoding="async" draggable="false" />}
+          {d.icon && <svg class="disc__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={iconos[d.icon]} />}
+          {!d.logo && <span class="disc__big">{d.big}</span>}
           {d.small && <span class="disc__small">{d.small}</span>}
         </div>
       ))}
@@ -89,6 +113,10 @@ const factor = (t: string) => (t.length <= 2 ? 0.4 : t.length <= 4 ? 0.3 : t.len
   .disc { position: absolute; left: 0; top: 0; display: grid; place-content: center; justify-items: center; gap: 2px; box-sizing: border-box; border-radius: 50%; text-align: center; font-family: var(--font-titulo); user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity 0.3s ease; }
   .disc.is-drag { cursor: grabbing; }
   .hero[data-live] .disc { pointer-events: auto; }
+  /* Universidades: su logo sobre el disco blanco (multiply funde el fondo de cada imagen) */
+  .disc__logo { display: block; width: auto; height: auto; max-width: calc(var(--d, 100) * 0.84px); max-height: calc(var(--d, 100) * 0.62px); object-fit: contain; mix-blend-mode: multiply; pointer-events: none; -webkit-user-drag: none; }
+  .disc__icon { display: block; width: calc(var(--d, 100) * 0.24px); height: calc(var(--d, 100) * 0.24px); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 1px; }
+  .disc--pilar .disc__icon { color: var(--violeta); }
   .disc__big { font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-size: calc(var(--d, 100) * var(--f) * 1px); }
   .disc__small { font-weight: 700; line-height: 1.1; font-size: calc(var(--d, 100) * 0.115 * 1px); opacity: 0.85; max-width: 86%; }
   .disc--uni { background: #fff; color: var(--noche); }
