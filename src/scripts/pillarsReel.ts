@@ -10,13 +10,6 @@
 type Tono = "cielo" | "lavanda" | "violeta";
 type Pilar = { n: string; title: string; text: string; tono: Tono };
 
-// Colores planos de las portadas (los tonos suaves de la paleta)
-const FONDOS: Record<Tono, string> = {
-  cielo: "#dff2ff",
-  lavanda: "#ece4ff",
-  violeta: "#e4e0ff",
-};
-
 // Medidas del plano y de la pista (en unidades de la escena, antes de escalar a la pantalla)
 const ANCHO = 2.38;
 const ALTO = 1.5771;
@@ -317,16 +310,8 @@ async function crearTexturas(THREE: typeof import("three"), pilares: Pilar[], an
     document.fonts.load('400 40px "Nunito Sans"'),
   ]).catch(() => undefined);
 
-  let logo: HTMLImageElement | null = null;
-  try {
-    const img = new Image();
-    img.src = "/logo-azul.png";
-    await img.decode();
-    logo = img;
-  } catch { /* se dibuja sin logo */ }
-
   return pilares.map((p) => {
-    const t = new THREE.CanvasTexture(dibujar(p, logo));
+    const t = new THREE.CanvasTexture(dibujar(p));
     t.anisotropy = anisotropia;
     t.generateMipmaps = true;
     t.minFilter = THREE.LinearMipmapLinearFilter;
@@ -352,45 +337,88 @@ function envolver(g: CanvasRenderingContext2D, texto: string, x: number, y: numb
   return yy;
 }
 
-// Portada del pilar: franja superior (logo), número, título y descripción, con el logo grande a la derecha.
-function dibujar(p: Pilar, logo: HTMLImageElement | null): HTMLCanvasElement {
+// Colores planos de la marca para cada carta (sin degradados): fondo, texto, círculo del dibujo, trazo del dibujo y número grande
+const NOCHE = "#102e4a", VIOLETA = "#715aff", CIELO = "#55c1ff";
+const ESTILOS = [
+  { fondo: NOCHE, texto: "#ffffff", circulo: VIOLETA, trazo: "#ffffff", numero: "rgba(255,255,255,0.07)", etiqueta: CIELO },
+  { fondo: VIOLETA, texto: "#ffffff", circulo: NOCHE, trazo: CIELO, numero: "rgba(255,255,255,0.14)", etiqueta: "#ffffff" },
+  { fondo: CIELO, texto: NOCHE, circulo: NOCHE, trazo: CIELO, numero: "rgba(16,46,74,0.10)", etiqueta: NOCHE },
+  { fondo: NOCHE, texto: "#ffffff", circulo: CIELO, trazo: NOCHE, numero: "rgba(255,255,255,0.07)", etiqueta: CIELO },
+];
+
+// Dibujo grande de cada pilar, trazado a mano en una cuadrícula pequeña y escalado
+function dibujarIcono(g: CanvasRenderingContext2D, i: number, cx: number, cy: number, color: string) {
+  g.save();
+  g.strokeStyle = color; g.fillStyle = color;
+  g.lineCap = "round"; g.lineJoin = "round";
+  const trazo = (d: string) => g.stroke(new Path2D(d));
+  if (i === 0) {
+    // control de juego (cuadrícula 32)
+    g.translate(cx, cy); g.scale(18, 18); g.translate(-16, -17); g.lineWidth = 1.5;
+    trazo("M9.5 9.5h13a5.8 5.8 0 0 1 5.6 4.3l1.5 5.6a3.7 3.7 0 0 1-6.4 3.3l-2.2-2.7h-8.2l-2.2 2.7a3.7 3.7 0 0 1-6.4-3.3l1.5-5.6a5.8 5.8 0 0 1 5.6-4.3z");
+    trazo("M10.8 12.8v5.6M8 15.6h5.6");
+    for (const [x, y] of [[20.8, 14.2], [24, 17.2]]) { g.beginPath(); g.arc(x, y, 1.4, 0, Math.PI * 2); g.fill(); }
+  } else {
+    g.translate(cx, cy); g.scale(22, 22); g.translate(-12, -12); g.lineWidth = 1.25;
+    if (i === 1) {
+      // ciclo (D.A.L.A.)
+      trazo("M20 12a8 8 0 0 1-14 5.3"); trazo("M4 12a8 8 0 0 1 14-5.3"); trazo("M18.5 3v4h-4"); trazo("M5.5 21v-4h4");
+    } else if (i === 2) {
+      // grafo de conocimiento
+      for (const [x, y] of [[6, 7], [18, 6], [12, 18]]) { g.beginPath(); g.arc(x, y, 2.6, 0, Math.PI * 2); g.fill(); }
+      trazo("M8.4 7.6l7.2-1.2M7.2 9.4l3.8 6.8M16.8 8.4l-3.8 7.6");
+    } else {
+      // portal docente: pantalla con visto bueno
+      trazo("M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"); trazo("M8 21h8M12 17v4"); trazo("M8.5 10.5l2.5 2.5 4.5-4.5");
+    }
+  }
+  g.restore();
+}
+
+// Carta del pilar: etiqueta "PILAR 0X", título y descripción a la izquierda; dibujo grande a la derecha, número gigante de fondo.
+function dibujar(p: Pilar): HTMLCanvasElement {
   const W = 2048;
   const H = Math.round(W * (ALTO / ANCHO)); // 1357
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
   const g = c.getContext("2d")!;
-  g.fillStyle = FONDOS[p.tono];
+  const idx = Math.max(0, Math.min(ESTILOS.length - 1, (parseInt(p.n, 10) || 1) - 1));
+  const e = ESTILOS[idx];
+  g.fillStyle = e.fondo;
   g.fillRect(0, 0, W, H);
 
-  // círculos concéntricos detrás del logo
-  g.strokeStyle = "rgba(113, 90, 255, 0.16)";
-  g.lineWidth = 3;
-  for (const r of [780, 580, 400]) { g.beginPath(); g.arc(W * 0.8, H * 0.52, r, 0, Math.PI * 2); g.stroke(); }
-  if (logo) {
-    const s = 660;
-    g.drawImage(logo, W * 0.8 - s / 2, H * 0.52 - (s * logo.naturalHeight) / logo.naturalWidth / 2, s, (s * logo.naturalHeight) / logo.naturalWidth);
-  }
+  // número gigante, de fondo (abajo a la derecha)
+  g.textAlign = "right"; g.textBaseline = "alphabetic";
+  g.fillStyle = e.numero;
+  g.font = '800 820px "Plus Jakarta Sans", sans-serif';
+  g.fillText(p.n, W - 40, H + 150);
+  g.textAlign = "left";
 
-  // franja superior
+  // círculo plano con el dibujo del pilar
+  g.fillStyle = e.circulo;
+  g.beginPath(); g.arc(W * 0.77, H * 0.4, 330, 0, Math.PI * 2); g.fill();
+  dibujarIcono(g, idx, W * 0.77, H * 0.4, e.trazo);
+
+  // etiqueta
   g.textBaseline = "middle";
-  if (logo) g.drawImage(logo, 96, 70, 80, (80 * logo.naturalHeight) / logo.naturalWidth);
-  g.fillStyle = "#102e4a";
-  g.font = '700 46px "Plus Jakarta Sans", sans-serif';
-  g.fillText("Synapxix", 196, 112);
-  g.fillStyle = "rgba(16, 46, 74, 0.14)";
-  g.fillRect(96, 196, W - 192, 3);
+  g.fillStyle = e.etiqueta;
+  g.font = '800 50px "Plus Jakarta Sans", sans-serif';
+  (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "10px";
+  g.fillText(`PILAR ${p.n}`, 110, 130);
+  (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "0px";
+  g.fillStyle = e.etiqueta; g.globalAlpha = 0.35;
+  g.fillRect(110, 200, 150, 6);
+  g.globalAlpha = 1;
 
-  // número, título y descripción
+  // título y descripción
   g.textBaseline = "alphabetic";
-  g.fillStyle = "#715aff";
-  g.font = '800 400px "Plus Jakarta Sans", sans-serif';
-  g.fillText(p.n, 86, 610);
-  g.fillStyle = "#102e4a";
-  g.font = '800 120px "Plus Jakarta Sans", sans-serif';
-  const yTitulo = envolver(g, p.title, 96, 770, 1130, 132);
-  g.fillStyle = "rgba(16, 46, 74, 0.82)";
-  g.font = '400 54px "Nunito Sans", sans-serif';
-  envolver(g, p.text, 96, yTitulo + 100, 1120, 74);
+  g.fillStyle = e.texto;
+  g.font = '800 128px "Plus Jakarta Sans", sans-serif';
+  const yTitulo = envolver(g, p.title, 110, 560, 1060, 140);
+  g.globalAlpha = 0.9;
+  g.font = '400 56px "Nunito Sans", sans-serif';
+  envolver(g, p.text, 110, yTitulo + 112, 1120, 78);
+  g.globalAlpha = 1;
   return c;
 }
